@@ -1,0 +1,83 @@
+{
+  "title": "Global Product Recall & Supplier Compliance Monitor Input",
+  "type": "object",
+  "schemaVersion": 1,
+  "properties": {
+    "sources": {
+      "title": "Government Recall Sources",
+      "type": "array",
+      "description": "Select which official government recall databases to query.",
+      "editor": "select",
+      "items": {
+        "type": "string",
+        "enum": ["fda_food", "fda_drug", "fda_device", "cpsc", "uk_fsa"],
+        "enumTitles": [
+          "US FDA — Food Enforcement Recalls",
+          "US FDA — Drug Enforcement Recalls",
+          "US FDA — Medical Device Recalls",
+          "US CPSC — Consumer Product & E-commerce Recalls",
+          "UK FSA — Food & Allergy Safety Alerts"
+        ]
+      },
+      "default": ["fda_food", "fda_drug", "fda_device", "cpsc", "uk_fsa"]
+    },
+    "keywords": {
+      "title": "Filter Keywords (optional)",
+      "type": "array",
+      "description": "Only return recalls matching at least one keyword (product type, hazard, ingredient, SKU, or brand). Leave empty to return all recent recalls.",
+      "editor": "stringList",
+      "default": []
+    },
+    "supplierWatchlist": {
+      "title": "Supplier / Brand Watchlist (optional)",
+      "type": "array",
+      "description": "Monitor specific suppliers, manufacturers, or brands. Matches are tagged with watchlistMatched=true and matchedSuppliers=[...].",
+      "editor": "stringList",
+      "default": []
+    },
+    "onlyWatchlistMatches": {
+      "title": "Return Only Watchlist Matches",
+      "type": "boolean",
+      "description": "If enabled (and supplierWatchlist is non-empty), output only recalls matching your supplier watchlist.",
+      "default": false
+    },
+    "daysBack": {
+      "title": "Lookback Window (Days)",
+      "type": "integer",
+      "description": "Number of past days to query from each official database.",
+      "default": 30,
+      "minimum": 1,
+      "maximum": 3650
+    },
+    "minSeverity": {
+      "title": "Minimum Severity Filter",
+      "type": "string",
+      "description": "Filter by normalized risk severity (High = FDA Class I, death/fire/choking/burn/allergen/pathogen hazards).",
+      "editor": "select",
+      "enum": ["all", "high"],
+      "enumTitles": ["All Severities", "High Risk Only (Class I / Critical Hazards)"],
+      "default": "all"
+    },
+    "maxItemsPerSource": {
+      "title": "Max Records per Source",
+      "type": "integer",
+      "description": "Maximum recall records to retrieve per selected database per run.",
+      "default": 50,
+      "minimum": 1,
+      "maximum": 500
+    },
+    "onlyNewSinceLastRun": {
+      "title": "Incremental Alert Mode (Only New Recalls)",
+      "type": "boolean",
+      "description": "Remember previously emitted recall IDs in Key-Value Store and emit/charge ONLY brand-new recalls on subsequent scheduled runs (ideal for n8n/Make cron workflows).",
+      "default": false
+    },
+    "stateStoreName": {
+      "title": "Incremental State Store Name",
+      "type": "string",
+      "description": "Named Apify Key-Value Store used when Incremental Alert Mode is enabled.",
+      "editor": "textfield",
+      "default": "recall-monitor-seen"
+    }
+  }
+}

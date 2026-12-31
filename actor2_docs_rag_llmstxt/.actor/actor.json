@@ -1,0 +1,14 @@
+{
+  "actorSpecification": 1,
+  "name": "docs-rag-llmstxt-extractor",
+  "title": "Tech Docs to RAG Chunks & llms.txt Incremental Extractor",
+  "description": "Crawl technical documentation sites (Docusaurus, Mintlify, GitBook, VitePress, ReadTheDocs, MkDocs) via fast HTTP/Cheerio into clean Markdown, heading-aware RAG chunks, SHA-256 change diffs, and spec-compliant llms.txt / llms-full.txt. Zero headless browser overhead.",
+  "version": "0.1.0",
+  "buildTag": "latest",
+  "minMemoryMbytes": 256,
+  "defaultMemoryMbytes": 512,
+  "maxMemoryMbytes": 2048,
+  "dockerfile": "../Dockerfile",
+  "input": "./input_schema.json",
+  "readme": "../README.md"
+}

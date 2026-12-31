@@ -1,0 +1,101 @@
+{
+  "title": "Tech Docs to RAG Chunks & llms.txt Extractor Input",
+  "type": "object",
+  "schemaVersion": 1,
+  "properties": {
+    "startUrls": {
+      "title": "Documentation Start URLs",
+      "type": "array",
+      "description": "Root URL(s) of the documentation site(s) to extract (e.g. https://docs.apify.com/platform/actors).",
+      "editor": "requestListSources",
+      "prefill": [
+        { "url": "https://docs.apify.com/academy/web-scraping-for-beginners" }
+      ]
+    },
+    "useSitemap": {
+      "title": "Auto-discover sitemap.xml",
+      "type": "boolean",
+      "description": "Automatically check /sitemap.xml (and robots.txt sitemaps) to discover documentation pages faster.",
+      "default": true
+    },
+    "includePathPrefix": {
+      "title": "Restrict to Path Prefix (optional)",
+      "type": "string",
+      "description": "Only crawl URLs whose pathname starts with this prefix (e.g. /docs). Leave empty to automatically scope to the start URL's directory path.",
+      "editor": "textfield",
+      "default": ""
+    },
+    "excludePatterns": {
+      "title": "Exclude URL Substrings",
+      "type": "array",
+      "description": "Skip URLs containing any of these substrings.",
+      "editor": "stringList",
+      "default": ["/blog/", "/changelog", "/search", "/tags/", "?page="]
+    },
+    "maxPages": {
+      "title": "Max Pages to Extract",
+      "type": "integer",
+      "description": "Maximum number of documentation pages to process per run.",
+      "default": 50,
+      "minimum": 1,
+      "maximum": 2000
+    },
+    "outputMode": {
+      "title": "Dataset Output Mode",
+      "type": "string",
+      "description": "Emit heading-aware RAG chunks, full cleaned pages, or both.",
+      "editor": "select",
+      "enum": ["chunks", "pages", "both"],
+      "enumTitles": [
+        "RAG Chunks only (recommended for vector DBs / n8n)",
+        "Full Cleaned Markdown Pages only",
+        "Both RAG Chunks and Full Pages"
+      ],
+      "default": "chunks"
+    },
+    "maxChunkTokens": {
+      "title": "Max Tokens per RAG Chunk",
+      "type": "integer",
+      "description": "Approximate token budget per chunk (~4 chars/token). Respects heading boundaries and keeps code blocks intact.",
+      "default": 600,
+      "minimum": 100,
+      "maximum": 4000
+    },
+    "chunkOverlapTokens": {
+      "title": "Chunk Overlap Tokens",
+      "type": "integer",
+      "description": "Overlap context carried between consecutive chunks within the same section.",
+      "default": 60,
+      "minimum": 0,
+      "maximum": 500
+    },
+    "onlyChangedSinceLastRun": {
+      "title": "Incremental Mode (Only Changed Pages)",
+      "type": "boolean",
+      "description": "Compare each page's SHA-256 Markdown hash against the previous run stored in Key-Value Store 'docs-rag-hashes'. Unchanged pages are skipped and not charged.",
+      "default": false
+    },
+    "stateStoreName": {
+      "title": "Incremental State Store Name",
+      "type": "string",
+      "description": "Named Apify Key-Value Store used when Incremental Mode is enabled.",
+      "editor": "textfield",
+      "default": "docs-rag-hashes"
+    },
+    "generateLlmsTxt": {
+      "title": "Generate llms.txt & llms-full.txt",
+      "type": "boolean",
+      "description": "Save spec-compliant llms.txt and llms-full.txt files into the run's default Key-Value Store.",
+      "default": true
+    },
+    "concurrency": {
+      "title": "HTTP Concurrency",
+      "type": "integer",
+      "description": "Number of parallel HTTP fetches (pure HTTP/Cheerio, no browser overhead).",
+      "default": 5,
+      "minimum": 1,
+      "maximum": 15
+    }
+  },
+  "required": ["startUrls"]
+}

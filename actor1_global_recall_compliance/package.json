@@ -1,0 +1,14 @@
+{
+  "name": "global-recall-compliance-monitor",
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Unified official B2B product recall & supplier compliance monitor across US FDA (Food/Drug/Device), US CPSC (Consumer Products), UK FSA, and EU/Canada open recall feeds with incremental n8n alert mode.",
+  "main": "src/main.js",
+  "scripts": {
+    "start": "node src/main.js",
+    "test": "node test/run-tests.mjs"
+  },
+  "dependencies": {
+    "apify": "^3.2.6"
+  }
+}
