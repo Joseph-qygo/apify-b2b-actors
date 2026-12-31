@@ -10,5 +10,6 @@
   "maxMemoryMbytes": 2048,
   "dockerfile": "../Dockerfile",
   "input": "./input_schema.json",
+  "output": "./output_schema.json",
   "readme": "../README.md"
 }

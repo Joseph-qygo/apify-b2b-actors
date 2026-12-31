@@ -1,0 +1,28 @@
+{
+  "actorOutputSchemaVersion": 1,
+  "title": "Tech Docs RAG Chunks & llms.txt Output",
+  "description": "Heading-aware RAG chunks, cleaned Markdown pages, llms.txt, llms-full.txt, and run summary.",
+  "type": "object",
+  "properties": {
+    "ragDataset": {
+      "type": "string",
+      "title": "RAG Chunks & Cleaned Pages Dataset",
+      "template": "{{links.apiDefaultDatasetUrl}}/items"
+    },
+    "llmsTxt": {
+      "type": "string",
+      "title": "Generated llms.txt Index",
+      "template": "{{links.apiDefaultKeyValueStoreUrl}}/records/llms.txt"
+    },
+    "llmsFullTxt": {
+      "type": "string",
+      "title": "Generated llms-full.txt Full Corpus",
+      "template": "{{links.apiDefaultKeyValueStoreUrl}}/records/llms-full.txt"
+    },
+    "runSummary": {
+      "type": "string",
+      "title": "Extraction Summary",
+      "template": "{{links.apiDefaultKeyValueStoreUrl}}/records/SUMMARY"
+    }
+  }
+}

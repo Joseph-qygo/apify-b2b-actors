@@ -1,0 +1,18 @@
+{
+  "actorOutputSchemaVersion": 1,
+  "title": "Global Product Recall & Compliance Results",
+  "description": "Structured government recall records (US FDA, US CPSC, UK FSA) and run summary.",
+  "type": "object",
+  "properties": {
+    "recallsDataset": {
+      "type": "string",
+      "title": "Recalls & Compliance Alerts Dataset",
+      "template": "{{links.apiDefaultDatasetUrl}}/items"
+    },
+    "runSummary": {
+      "type": "string",
+      "title": "Run Summary (Per-Agency Counts & Watchlist Alerts)",
+      "template": "{{links.apiDefaultKeyValueStoreUrl}}/records/SUMMARY"
+    }
+  }
+}
