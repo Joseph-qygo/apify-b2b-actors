@@ -1,0 +1,64 @@
+{
+  "actorSpecification": 1,
+  "fields": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "type": "object",
+    "properties": {
+      "id": { "type": "string", "title": "Recall ID", "description": "Deduplicated agency-prefixed recall identifier." },
+      "source": { "type": "string", "title": "Source Key", "description": "Provider key (fda_food, fda_drug, fda_device, cpsc, uk_fsa)." },
+      "agency": { "type": "string", "title": "Agency", "description": "Issuing regulatory agency." },
+      "jurisdiction": { "type": "string", "title": "Jurisdiction", "description": "Country or region code (US, UK)." },
+      "category": { "type": "string", "title": "Category", "description": "Product category (Food, Drug, Medical Device, Consumer Goods)." },
+      "recallNumber": { "type": "string", "title": "Recall Number", "description": "Official agency recall or alert number." },
+      "publishedDate": { "type": "string", "title": "Published Date", "description": "YYYY-MM-DD publication or report date." },
+      "status": { "type": "string", "title": "Status", "description": "Current enforcement or alert status." },
+      "classification": { "type": "string", "title": "Classification", "description": "Official hazard class or alert type." },
+      "severity": { "type": "string", "title": "Severity", "description": "Normalized severity level (High, Medium, Low)." },
+      "title": { "type": "string", "title": "Title", "description": "Short recall summary headline." },
+      "company": { "type": "string", "title": "Company", "description": "Recalling firm, manufacturer, or importer." },
+      "productDescription": { "type": "string", "title": "Product", "description": "Affected product description." },
+      "hazardReason": { "type": "string", "title": "Hazard / Reason", "description": "Reason for recall or safety hazard." },
+      "distribution": { "type": "string", "title": "Distribution", "description": "Geographic or retail distribution pattern." },
+      "country": { "type": "string", "title": "Country", "description": "Primary country affected." },
+      "state": { "type": "string", "title": "State", "description": "State or region when provided." },
+      "unitsAffected": { "type": "string", "title": "Units Affected", "description": "Quantity or units affected." },
+      "watchlistMatched": { "type": "boolean", "title": "Watchlist Match", "description": "Whether the record matched supplierWatchlist." },
+      "matchedSuppliers": { "type": "array", "title": "Matched Suppliers", "items": { "type": "string" } },
+      "url": { "type": "string", "title": "Official URL", "description": "Link to the official government recall notice." },
+      "fetchedAt": { "type": "string", "title": "Fetched At", "description": "ISO-8601 extraction timestamp." }
+    },
+    "required": ["id", "agency", "publishedDate", "severity", "title"]
+  },
+  "views": {
+    "overview": {
+      "title": "Recall Overview",
+      "transformation": {
+        "fields": [
+          "publishedDate",
+          "agency",
+          "severity",
+          "category",
+          "company",
+          "title",
+          "hazardReason",
+          "watchlistMatched",
+          "url"
+        ]
+      },
+      "display": {
+        "component": "table",
+        "properties": {
+          "publishedDate": { "label": "Date", "format": "text" },
+          "agency": { "label": "Agency", "format": "text" },
+          "severity": { "label": "Severity", "format": "text" },
+          "category": { "label": "Category", "format": "text" },
+          "company": { "label": "Company", "format": "text" },
+          "title": { "label": "Title", "format": "text" },
+          "hazardReason": { "label": "Hazard", "format": "text" },
+          "watchlistMatched": { "label": "Watchlist", "format": "boolean" },
+          "url": { "label": "Notice URL", "format": "link" }
+        }
+      }
+    }
+  }
+}

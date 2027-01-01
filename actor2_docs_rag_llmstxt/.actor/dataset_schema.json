@@ -1,0 +1,55 @@
+{
+  "actorSpecification": 1,
+  "fields": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "type": "object",
+    "properties": {
+      "recordType": { "type": "string", "title": "Record Type", "description": "Either rag_chunk or doc_page." },
+      "url": { "type": "string", "title": "Page URL", "description": "Normalized documentation page URL." },
+      "pageTitle": { "type": "string", "title": "Page Title", "description": "Documentation page title (for rag_chunk records)." },
+      "title": { "type": "string", "title": "Title", "description": "Documentation page title (for doc_page records)." },
+      "headingBreadcrumb": { "type": "string", "title": "Heading Breadcrumb", "description": "Hierarchical section heading path." },
+      "headingPath": { "type": "array", "title": "Heading Path", "items": { "type": "string" } },
+      "chunkIndex": { "type": "integer", "title": "Chunk Index", "description": "Zero-based index of the chunk within the page." },
+      "totalChunks": { "type": "integer", "title": "Total Chunks", "description": "Total RAG chunks emitted for the page." },
+      "estimatedTokens": { "type": "integer", "title": "Estimated Tokens", "description": "Approximate LLM token count." },
+      "wordCount": { "type": "integer", "title": "Word Count", "description": "Extracted Markdown word count." },
+      "contentHash": { "type": "string", "title": "Content SHA-256", "description": "SHA-256 content hash for incremental change diffing." },
+      "pageContentHash": { "type": "string", "title": "Page SHA-256", "description": "Parent page SHA-256 hash." },
+      "text": { "type": "string", "title": "Chunk Markdown", "description": "Heading-aware Markdown chunk text ready for embedding." },
+      "markdown": { "type": "string", "title": "Full Page Markdown", "description": "Full cleaned page Markdown (when outputMode includes pages)." },
+      "scrapedAt": { "type": "string", "title": "Scraped At", "description": "ISO-8601 extraction timestamp." }
+    },
+    "required": ["recordType", "url", "contentHash"]
+  },
+  "views": {
+    "overview": {
+      "title": "RAG Chunks & Pages",
+      "transformation": {
+        "fields": [
+          "recordType",
+          "pageTitle",
+          "headingBreadcrumb",
+          "chunkIndex",
+          "estimatedTokens",
+          "url",
+          "text",
+          "contentHash"
+        ]
+      },
+      "display": {
+        "component": "table",
+        "properties": {
+          "recordType": { "label": "Type", "format": "text" },
+          "pageTitle": { "label": "Page", "format": "text" },
+          "headingBreadcrumb": { "label": "Heading Path", "format": "text" },
+          "chunkIndex": { "label": "Chunk #", "format": "number" },
+          "estimatedTokens": { "label": "Est. Tokens", "format": "number" },
+          "url": { "label": "Source URL", "format": "link" },
+          "text": { "label": "Chunk Content", "format": "text" },
+          "contentHash": { "label": "SHA-256", "format": "text" }
+        }
+      }
+    }
+  }
+}
