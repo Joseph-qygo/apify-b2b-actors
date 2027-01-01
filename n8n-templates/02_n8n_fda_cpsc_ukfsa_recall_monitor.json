@@ -1,0 +1,132 @@
+{
+  "name": "Daily US FDA + CPSC + UK FSA Product Recall Watchlist Alert (Apify)",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "days",
+              "daysInterval": 1,
+              "triggerAtHour": 8
+            }
+          ]
+        }
+      },
+      "id": "b2000001-0001-4000-8000-000000000001",
+      "name": "Daily Compliance Check (08:00)",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [220, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/wyhshell~global-recall-compliance-monitor/run-sync-get-dataset-items",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "token",
+              "value": "={{ $env.APIFY_TOKEN || 'YOUR_APIFY_API_TOKEN' }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\n  \"sources\": [\"fda_food\", \"fda_drug\", \"fda_device\", \"cpsc\", \"uk_fsa\"],\n  \"daysBack\": 14,\n  \"maxItemsPerSource\": 30,\n  \"minSeverity\": \"all\",\n  \"supplierWatchlist\": [\"YOUR_BRAND_OR_SUPPLIER\"],\n  \"onlyWatchlistMatches\": false,\n  \"onlyNewSinceLastRun\": true\n}",
+        "options": {
+          "timeout": 120000
+        }
+      },
+      "id": "b2000001-0001-4000-8000-000000000002",
+      "name": "Fetch New Official Recalls (Apify)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [480, 300]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": false,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "cond-high-or-watch",
+              "leftValue": "={{ $json.watchlistMatched || $json.severity === 'High' }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        }
+      },
+      "id": "b2000001-0001-4000-8000-000000000003",
+      "name": "High Severity or Watchlist Hit?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [740, 300]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Format clean Slack / Teams / Email compliance alert payload\nreturn items.map((item) => {\n  const r = item.json;\n  const tag = r.watchlistMatched ? 'WATCHLIST HIT' : `${r.severity.toUpperCase()} SEVERITY`;\n  return {\n    json: {\n      headline: `[${tag}] ${r.agency} (${r.publishedDate}): ${r.title}`,\n      company: r.company,\n      hazard: r.hazardReason,\n      category: r.category,\n      officialUrl: r.url,\n      matchedSuppliers: r.matchedSuppliers || [],\n    },\n  };\n});"
+      },
+      "id": "b2000001-0001-4000-8000-000000000004",
+      "name": "Format Compliance Alert",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1000, 240]
+    }
+  ],
+  "connections": {
+    "Daily Compliance Check (08:00)": {
+      "main": [
+        [
+          {
+            "node": "Fetch New Official Recalls (Apify)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch New Official Recalls (Apify)": {
+      "main": [
+        [
+          {
+            "node": "High Severity or Watchlist Hit?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "High Severity or Watchlist Hit?": {
+      "main": [
+        [
+          {
+            "node": "Format Compliance Alert",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "tags": []
+}

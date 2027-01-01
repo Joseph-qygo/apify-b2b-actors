@@ -1,0 +1,131 @@
+{
+  "name": "Incremental Tech Docs to RAG Chunks & llms.txt (Apify Pure-HTTP)",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "days",
+              "daysInterval": 1,
+              "triggerAtHour": 6
+            }
+          ]
+        }
+      },
+      "id": "a1000001-0001-4000-8000-000000000001",
+      "name": "Daily Docs Sync Trigger",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [220, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/wyhshell~docs-rag-llmstxt-extractor/run-sync-get-dataset-items",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "token",
+              "value": "={{ $env.APIFY_TOKEN || 'YOUR_APIFY_API_TOKEN' }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\n  \"startUrls\": [{ \"url\": \"https://fastapi.tiangolo.com/tutorial/\" }],\n  \"useSitemap\": true,\n  \"maxPages\": 50,\n  \"outputMode\": \"chunks\",\n  \"maxChunkTokens\": 600,\n  \"chunkOverlapTokens\": 60,\n  \"onlyChangedSinceLastRun\": true,\n  \"generateLlmsTxt\": true\n}",
+        "options": {
+          "timeout": 180000
+        }
+      },
+      "id": "a1000001-0001-4000-8000-000000000002",
+      "name": "Extract Only Changed Docs Chunks (Apify)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [480, 300]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": false,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "cond-1",
+              "leftValue": "={{ $json.text }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty"
+              }
+            }
+          ],
+          "combinator": "and"
+        }
+      },
+      "id": "a1000001-0001-4000-8000-000000000003",
+      "name": "Has Changed Chunks?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [740, 300]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Format changed RAG chunks for Qdrant / Pinecone / Supabase / pgvector upsert\nreturn items.map((item) => {\n  const d = item.json;\n  return {\n    json: {\n      pointId: d.contentHash,\n      text: `${d.headingBreadcrumb}\\n\\n${d.text}`,\n      metadata: {\n        url: d.url,\n        pageTitle: d.pageTitle,\n        headingBreadcrumb: d.headingBreadcrumb,\n        chunkIndex: d.chunkIndex,\n        totalChunks: d.totalChunks,\n        estimatedTokens: d.estimatedTokens,\n        scrapedAt: d.scrapedAt,\n      },\n    },\n  };\n});"
+      },
+      "id": "a1000001-0001-4000-8000-000000000004",
+      "name": "Prepare Vector Store Payload",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1000, 240]
+    }
+  ],
+  "connections": {
+    "Daily Docs Sync Trigger": {
+      "main": [
+        [
+          {
+            "node": "Extract Only Changed Docs Chunks (Apify)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract Only Changed Docs Chunks (Apify)": {
+      "main": [
+        [
+          {
+            "node": "Has Changed Chunks?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Has Changed Chunks?": {
+      "main": [
+        [
+          {
+            "node": "Prepare Vector Store Payload",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "tags": []
+}
