@@ -1,4 +1,5 @@
-const USER_AGENT = 'Mozilla/5.0 (compatible; AppStoreReviewsASO/0.1; +https://apify.com)';
+const USER_AGENT =
+  'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Safari/605.1.15';
 
 const PAIN_RULES = [
   ['pricing_subscription', /\b(expensive|overpriced|subscription|paywall|price|pricing|too much money|greedy|charge|charged|billing|free trial|cancel subscription|monthly fee|yearly fee)\b/i],
@@ -34,19 +35,24 @@ export function classifyReview(rating, title, content) {
   return { sentiment, painPointTags, isChurnSignal };
 }
 
-async function fetchJson(url, timeoutMs = 15000, retries = 2) {
+async function fetchText(url, accept = 'application/json,text/plain,*/*', timeoutMs = 15000, retries = 2) {
   let lastErr;
   for (let attempt = 0; attempt <= retries; attempt++) {
     const ctrl = new AbortController();
     const timer = setTimeout(() => ctrl.abort(), timeoutMs);
     try {
       const res = await fetch(url, {
-        headers: { 'User-Agent': USER_AGENT, Accept: 'application/json' },
+        headers: {
+          'User-Agent': USER_AGENT,
+          Accept: accept,
+          'Accept-Language': 'en-US,en;q=0.9',
+        },
+        redirect: 'follow',
         signal: ctrl.signal,
       });
-      if (res.status === 404) return null;
+      if (res.status === 404 || res.status === 403) return { ok: false, status: res.status, text: '' };
       if (!res.ok) throw new Error(`HTTP ${res.status} for ${url}`);
-      return await res.json();
+      return { ok: true, status: res.status, text: await res.text() };
     } catch (err) {
       lastErr = err;
       if (attempt < retries) await new Promise((r) => setTimeout(r, 600 * (attempt + 1)));
@@ -55,6 +61,103 @@ async function fetchJson(url, timeoutMs = 15000, retries = 2) {
     }
   }
   throw lastErr;
+}
+
+async function fetchJson(url, timeoutMs = 15000, retries = 2) {
+  const res = await fetchText(url, 'application/json,text/plain,*/*', timeoutMs, retries);
+  if (!res.ok || !res.text) return null;
+  try {
+    return JSON.parse(res.text);
+  } catch {
+    return null;
+  }
+}
+
+function decodeXmlEntities(str) {
+  return String(str || '')
+    .replace(/&amp;/g, '&')
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>')
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;|&apos;/g, "'")
+    .replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(Number(n)))
+    .trim();
+}
+
+function parseAtomXmlReviews(xmlText) {
+  const entries = [];
+  const entryRe = /<entry>([\s\S]*?)<\/entry>/gi;
+  let m;
+  while ((m = entryRe.exec(xmlText)) !== null) {
+    const block = m[1];
+    const tag = (name) => {
+      const r = new RegExp(`<${name}[^>]*>([\\s\\S]*?)<\\/${name}>`, 'i').exec(block);
+      return r ? decodeXmlEntities(r[1]) : '';
+    };
+    const ratingRaw = tag('im:rating');
+    if (!ratingRaw) continue;
+    const authorBlock = /<author>([\s\S]*?)<\/author>/i.exec(block)?.[1] || '';
+    const authorName = /<name[^>]*>([\s\S]*?)<\/name>/i.exec(authorBlock)?.[1] || '';
+    const textContent = /<content[^>]*type="text"[^>]*>([\s\S]*?)<\/content>/i.exec(block)?.[1] || tag('content');
+    const linkHref = /<link[^>]*href="([^"]+)"/i.exec(block)?.[1] || '';
+    entries.push({
+      reviewId: tag('id'),
+      rating: Number(ratingRaw),
+      title: tag('title'),
+      content: decodeXmlEntities(textContent),
+      author: decodeXmlEntities(authorName),
+      appVersion: tag('im:version'),
+      publishedAt: tag('updated'),
+      voteCount: Math.round(Number(tag('im:voteCount') || 0)) || 0,
+      voteSum: Math.round(Number(tag('im:voteSum') || 0)) || 0,
+      linkHref,
+    });
+  }
+  return entries;
+}
+
+export async function fetchWebFallbackReviews(appId, country = 'us') {
+  const url = `https://apps.apple.com/${encodeURIComponent(country)}/app/id${encodeURIComponent(appId)}?see-all=reviews`;
+  const res = await fetchText(url, 'text/html,application/xhtml+xml,*/*', 15000, 1);
+  if (!res.ok || !res.text) return [];
+  const m = /<script[^>]*id="serialized-server-data"[^>]*>([\s\S]*?)<\/script>/i.exec(res.text);
+  if (!m) return [];
+  let data;
+  try {
+    data = JSON.parse(m[1]);
+  } catch {
+    return [];
+  }
+  const found = [];
+  const seen = new Set();
+  function walk(node) {
+    if (!node || typeof node !== 'object') return;
+    if (Array.isArray(node)) {
+      for (const x of node) walk(x);
+      return;
+    }
+    if (node.$kind === 'Review' && typeof node.contents === 'string' && typeof node.rating === 'number') {
+      const id = String(node.id || '').trim();
+      if (id && !seen.has(id)) {
+        seen.add(id);
+        found.push({
+          reviewId: id,
+          rating: Number(node.rating),
+          title: String(node.title || '').trim(),
+          content: String(node.contents || '').trim(),
+          author: String(node.reviewerName || '').trim(),
+          appVersion: '',
+          publishedAt: String(node.date || '').trim(),
+          voteCount: 0,
+          voteSum: 0,
+          linkHref: url,
+        });
+      }
+    }
+    for (const v of Object.values(node)) walk(v);
+  }
+  walk(data);
+  return found;
 }
 
 export async function lookupAppMetadata(appId, country = 'us') {
@@ -102,71 +205,125 @@ export async function fetchAppStoreReviews({
 }) {
   const meta = metadata || (await lookupAppMetadata(appId, country));
   const safeSort = sortBy === 'mosthelpful' ? 'mosthelpful' : 'mostrecent';
+  const camelSort = sortBy === 'mosthelpful' ? 'mostHelpful' : 'mostRecent';
   const pages = Math.min(10, Math.max(1, Number(maxPages) || 1));
   const rows = [];
   const seenIds = new Set();
+  const cCode = encodeURIComponent(country);
+  const aId = encodeURIComponent(appId);
+
+  const appendNormalized = (item) => {
+    const reviewId = String(item.reviewId || '').trim();
+    if (!reviewId || seenIds.has(reviewId)) return false;
+    seenIds.add(reviewId);
+    const rating = Number(item.rating);
+    if (!Number.isFinite(rating) || rating < minRating || rating > maxRating) return false;
+
+    const title = String(item.title || '').trim();
+    const content = String(item.content || '').trim();
+    const { sentiment, painPointTags, isChurnSignal } = classifyReview(rating, title, content);
+
+    rows.push({
+      recordType: 'app_review',
+      country: country.toLowerCase(),
+      appId: meta.appId,
+      appName: meta.appName,
+      developer: meta.developer,
+      bundleId: meta.bundleId,
+      reviewId,
+      rating,
+      sentiment,
+      painPointTags,
+      isChurnSignal,
+      title,
+      content,
+      author: String(item.author || '').trim(),
+      appVersion: String(item.appVersion || '').trim(),
+      voteCount: Math.round(Number(item.voteCount || 0)) || 0,
+      voteSum: Math.round(Number(item.voteSum || 0)) || 0,
+      publishedAt: String(item.publishedAt || '').trim(),
+      keyword: '',
+      ratingCount: Math.round(Number(meta.ratingCount || 0)) || 0,
+      price: Number.isFinite(Number(meta.price)) ? Number(meta.price) : 0,
+      url: String(item.linkHref || meta.url),
+    });
+    return true;
+  };
 
   for (let p = 1; p <= pages; p++) {
-    const url = `https://itunes.apple.com/${encodeURIComponent(country)}/rss/customerreviews/page=${p}/id=${encodeURIComponent(appId)}/sortby=${safeSort}/json`;
-    const data = await fetchJson(url);
-    const rawEntries = data?.feed?.entry;
-    if (!rawEntries) break;
+    const jsonCandidates =
+      p === 1
+        ? [
+            `https://itunes.apple.com/${cCode}/rss/customerreviews/id=${aId}/sortBy=${camelSort}/json`,
+            `https://itunes.apple.com/${cCode}/rss/customerreviews/page=1/id=${aId}/sortBy=${camelSort}/json`,
+            `https://itunes.apple.com/${cCode}/rss/customerreviews/page=1/id=${aId}/sortby=${safeSort}/json`,
+          ]
+        : [
+            `https://itunes.apple.com/${cCode}/rss/customerreviews/page=${p}/id=${aId}/sortBy=${camelSort}/json`,
+            `https://itunes.apple.com/${cCode}/rss/customerreviews/page=${p}/id=${aId}/sortby=${safeSort}/json`,
+          ];
 
-    const entries = Array.isArray(rawEntries) ? rawEntries : [rawEntries];
-    let pageAdded = 0;
-
-    for (const e of entries) {
-      // Apple sometimes puts app metadata as entry[0] without im:rating
-      const ratingRaw = e?.['im:rating']?.label;
-      if (!ratingRaw) continue;
-
-      const reviewId = String(e?.id?.label || '').trim();
-      if (!reviewId || seenIds.has(reviewId)) continue;
-      seenIds.add(reviewId);
-
-      const rating = Number(ratingRaw);
-      if (!Number.isFinite(rating) || rating < minRating || rating > maxRating) continue;
-
-      const title = String(e?.title?.label || '').trim();
-      const content = String(e?.content?.label || '').trim();
-      const author = String(e?.author?.name?.label || '').trim();
-      const appVersion = String(e?.['im:version']?.label || '').trim();
-      const publishedAt = String(e?.updated?.label || '').trim();
-      const voteCount = Math.round(Number(e?.['im:voteCount']?.label || 0)) || 0;
-      const voteSum = Math.round(Number(e?.['im:voteSum']?.label || 0)) || 0;
-      const linkHref =
-        (Array.isArray(e?.link) ? e.link[0]?.attributes?.href : e?.link?.attributes?.href) || meta.url;
-
-      const { sentiment, painPointTags, isChurnSignal } = classifyReview(rating, title, content);
-
-      rows.push({
-        recordType: 'app_review',
-        country: country.toLowerCase(),
-        appId: meta.appId,
-        appName: meta.appName,
-        developer: meta.developer,
-        bundleId: meta.bundleId,
-        reviewId,
-        rating,
-        sentiment,
-        painPointTags,
-        isChurnSignal,
-        title,
-        content,
-        author,
-        appVersion,
-        voteCount,
-        voteSum,
-        publishedAt,
-        keyword: '',
-        ratingCount: Math.round(Number(meta.ratingCount || 0)) || 0,
-        price: Number.isFinite(Number(meta.price)) ? Number(meta.price) : 0,
-        url: String(linkHref),
-      });
-      pageAdded += 1;
+    let rawEntries = null;
+    for (const url of jsonCandidates) {
+      const data = await fetchJson(url);
+      if (data?.feed?.entry) {
+        rawEntries = data.feed.entry;
+        break;
+      }
     }
 
-    if (entries.length < 10 && pageAdded === 0) break;
+    let pageAdded = 0;
+    if (rawEntries) {
+      const entries = Array.isArray(rawEntries) ? rawEntries : [rawEntries];
+      for (const e of entries) {
+        const ratingRaw = e?.['im:rating']?.label;
+        if (!ratingRaw) continue;
+        const linkHref =
+          (Array.isArray(e?.link) ? e.link[0]?.attributes?.href : e?.link?.attributes?.href) || meta.url;
+        if (
+          appendNormalized({
+            reviewId: e?.id?.label,
+            rating: ratingRaw,
+            title: e?.title?.label,
+            content: e?.content?.label,
+            author: e?.author?.name?.label,
+            appVersion: e?.['im:version']?.label,
+            publishedAt: e?.updated?.label,
+            voteCount: e?.['im:voteCount']?.label,
+            voteSum: e?.['im:voteSum']?.label,
+            linkHref,
+          })
+        ) {
+          pageAdded += 1;
+        }
+      }
+      if (entries.length < 10 && pageAdded === 0) break;
+      continue;
+    }
+
+    // Tier 2: Atom XML RSS fallback (separate Akamai cache key)
+    const xmlUrl =
+      p === 1
+        ? `https://itunes.apple.com/${cCode}/rss/customerreviews/id=${aId}/sortBy=${camelSort}/xml`
+        : `https://itunes.apple.com/${cCode}/rss/customerreviews/page=${p}/id=${aId}/sortBy=${camelSort}/xml`;
+    const xmlRes = await fetchText(xmlUrl, 'application/atom+xml,application/xml,text/xml,*/*');
+    if (xmlRes.ok && xmlRes.text) {
+      const parsed = parseAtomXmlReviews(xmlRes.text);
+      for (const item of parsed) {
+        if (appendNormalized(item)) pageAdded += 1;
+      }
+      if (parsed.length > 0) continue;
+    }
+
+    break;
+  }
+
+  // Tier 3: Independent apps.apple.com HTML serialized-server-data fallback (never blocked by itunes RSS throttling)
+  if (rows.length === 0) {
+    const webReviews = await fetchWebFallbackReviews(appId, country);
+    for (const item of webReviews) {
+      appendNormalized(item);
+    }
   }
 
   return rows;
