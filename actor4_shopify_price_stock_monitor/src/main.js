@@ -92,13 +92,16 @@ await Actor.main(async () => {
           continue;
         }
 
-        toEmit.push({
+        const item = {
           ...p,
           changeType: diff.changeType,
-          previousPriceMin: diff.previousPriceMin,
           priceDelta: diff.priceDelta,
           fetchedAt,
-        });
+        };
+        if (diff.previousPriceMin !== null && diff.previousPriceMin !== undefined) {
+          item.previousPriceMin = diff.previousPriceMin;
+        }
+        toEmit.push(item);
       }
 
       if (toEmit.length) {

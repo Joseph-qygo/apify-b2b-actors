@@ -125,15 +125,15 @@ export async function fetchAppStoreReviews({
       seenIds.add(reviewId);
 
       const rating = Number(ratingRaw);
-      if (rating < minRating || rating > maxRating) continue;
+      if (!Number.isFinite(rating) || rating < minRating || rating > maxRating) continue;
 
       const title = String(e?.title?.label || '').trim();
       const content = String(e?.content?.label || '').trim();
       const author = String(e?.author?.name?.label || '').trim();
       const appVersion = String(e?.['im:version']?.label || '').trim();
       const publishedAt = String(e?.updated?.label || '').trim();
-      const voteCount = Number(e?.['im:voteCount']?.label || 0);
-      const voteSum = Number(e?.['im:voteSum']?.label || 0);
+      const voteCount = Math.round(Number(e?.['im:voteCount']?.label || 0)) || 0;
+      const voteSum = Math.round(Number(e?.['im:voteSum']?.label || 0)) || 0;
       const linkHref =
         (Array.isArray(e?.link) ? e.link[0]?.attributes?.href : e?.link?.attributes?.href) || meta.url;
 
@@ -159,9 +159,8 @@ export async function fetchAppStoreReviews({
         voteSum,
         publishedAt,
         keyword: '',
-        rank: null,
-        ratingCount: meta.ratingCount,
-        price: meta.price,
+        ratingCount: Math.round(Number(meta.ratingCount || 0)) || 0,
+        price: Number.isFinite(Number(meta.price)) ? Number(meta.price) : 0,
         url: String(linkHref),
       });
       pageAdded += 1;

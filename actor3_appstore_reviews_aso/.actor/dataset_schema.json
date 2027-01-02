@@ -3,6 +3,7 @@
   "fields": {
     "$schema": "http://json-schema.org/draft-07/schema#",
     "type": "object",
+    "additionalProperties": true,
     "properties": {
       "recordType": { "type": "string", "title": "Record Type", "description": "app_review or aso_ranking." },
       "country": { "type": "string", "title": "Country", "description": "ISO-2 App Store storefront code." },
