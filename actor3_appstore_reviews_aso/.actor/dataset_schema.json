@@ -1,0 +1,69 @@
+{
+  "actorSpecification": 1,
+  "fields": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "type": "object",
+    "properties": {
+      "recordType": { "type": "string", "title": "Record Type", "description": "app_review or aso_ranking." },
+      "country": { "type": "string", "title": "Country", "description": "ISO-2 App Store storefront code." },
+      "appId": { "type": "string", "title": "App ID", "description": "Apple numeric App Store trackId." },
+      "appName": { "type": "string", "title": "App Name", "description": "Official App Store app title." },
+      "developer": { "type": "string", "title": "Developer", "description": "App publisher / developer name." },
+      "reviewId": { "type": "string", "title": "Review ID", "description": "Unique Apple review identifier." },
+      "rating": { "type": "number", "title": "Rating", "description": "Star rating (1-5) or average user rating for ASO rows." },
+      "sentiment": { "type": "string", "title": "Sentiment", "description": "negative, neutral, or positive." },
+      "painPointTags": { "type": "array", "title": "Pain-Point Tags", "items": { "type": "string" } },
+      "isChurnSignal": { "type": "boolean", "title": "Churn Signal", "description": "True if low-rating review mentions cancel/refund/uninstall/switching." },
+      "title": { "type": "string", "title": "Title", "description": "Review headline or app subtitle." },
+      "content": { "type": "string", "title": "Review Text", "description": "Full customer review body." },
+      "author": { "type": "string", "title": "Author", "description": "Reviewer handle." },
+      "appVersion": { "type": "string", "title": "App Version", "description": "Version reviewed or current release version." },
+      "publishedAt": { "type": "string", "title": "Published At", "description": "ISO-8601 review timestamp." },
+      "keyword": { "type": "string", "title": "ASO Keyword", "description": "Tracked search term (for aso_ranking rows)." },
+      "rank": { "type": "integer", "title": "Search Rank", "description": "1-based App Store search position." },
+      "ratingCount": { "type": "integer", "title": "Rating Count", "description": "Total user rating count." },
+      "price": { "type": "number", "title": "Price", "description": "App upfront price." },
+      "url": { "type": "string", "title": "App Store URL", "description": "Direct App Store or review URL." },
+      "fetchedAt": { "type": "string", "title": "Fetched At", "description": "ISO-8601 extraction timestamp." }
+    },
+    "required": ["recordType", "country", "appId"]
+  },
+  "views": {
+    "overview": {
+      "title": "App Store Reviews & ASO Overview",
+      "transformation": {
+        "fields": [
+          "recordType",
+          "country",
+          "appName",
+          "rating",
+          "sentiment",
+          "isChurnSignal",
+          "keyword",
+          "rank",
+          "title",
+          "content",
+          "publishedAt",
+          "url"
+        ]
+      },
+      "display": {
+        "component": "table",
+        "properties": {
+          "recordType": { "label": "Type", "format": "text" },
+          "country": { "label": "Store", "format": "text" },
+          "appName": { "label": "App", "format": "text" },
+          "rating": { "label": "Rating", "format": "number" },
+          "sentiment": { "label": "Sentiment", "format": "text" },
+          "isChurnSignal": { "label": "Churn", "format": "boolean" },
+          "keyword": { "label": "Keyword", "format": "text" },
+          "rank": { "label": "Rank", "format": "number" },
+          "title": { "label": "Title", "format": "text" },
+          "content": { "label": "Review", "format": "text" },
+          "publishedAt": { "label": "Date", "format": "text" },
+          "url": { "label": "URL", "format": "link" }
+        }
+      }
+    }
+  }
+}

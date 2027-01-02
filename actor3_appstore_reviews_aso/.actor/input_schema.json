@@ -1,0 +1,95 @@
+{
+  "title": "Apple App Store Reviews & ASO Monitor Input",
+  "type": "object",
+  "schemaVersion": 1,
+  "properties": {
+    "mode": {
+      "title": "Extraction Mode",
+      "type": "string",
+      "description": "Choose whether to extract App Store reviews, ASO keyword rankings, or both in one run.",
+      "editor": "select",
+      "enum": ["reviews", "aso_keywords", "both"],
+      "enumTitles": [
+        "App Reviews + Pain-Point Tagging",
+        "ASO Keyword Rankings (Top 50 Search)",
+        "Both (Reviews + ASO Keyword Rankings)"
+      ],
+      "default": "both"
+    },
+    "appIds": {
+      "title": "App Store App IDs or URLs",
+      "type": "array",
+      "description": "Numeric Apple App IDs (e.g. '389801252' for Instagram, '1232780281' for Notion) or full apps.apple.com URLs.",
+      "editor": "stringList",
+      "default": ["1232780281"]
+    },
+    "asoKeywords": {
+      "title": "ASO Keywords to Track (for ASO mode)",
+      "type": "array",
+      "description": "Search terms to track App Store search rankings (e.g. 'receipt scanner', 'ai note taker', 'habit tracker').",
+      "editor": "stringList",
+      "default": ["ai note taker"]
+    },
+    "countries": {
+      "title": "App Store Country Codes (ISO-2)",
+      "type": "array",
+      "description": "Two-letter App Store storefront codes (e.g. 'us', 'gb', 'ca', 'au', 'de', 'jp').",
+      "editor": "stringList",
+      "default": ["us"]
+    },
+    "sortBy": {
+      "title": "Review Sort Order",
+      "type": "string",
+      "description": "Apple RSS review ordering.",
+      "editor": "select",
+      "enum": ["mostrecent", "mosthelpful"],
+      "enumTitles": ["Most Recent", "Most Helpful"],
+      "default": "mostrecent"
+    },
+    "maxReviewPages": {
+      "title": "Max Review Pages per App/Country (50 reviews/page)",
+      "type": "integer",
+      "description": "Apple provides up to 10 RSS pages (500 reviews) per app per storefront.",
+      "default": 2,
+      "minimum": 1,
+      "maximum": 10
+    },
+    "minRating": {
+      "title": "Minimum Star Rating Filter",
+      "type": "integer",
+      "description": "Only return reviews with rating >= minRating (set minRating=1, maxRating=2 to focus on competitor pain points).",
+      "default": 1,
+      "minimum": 1,
+      "maximum": 5
+    },
+    "maxRating": {
+      "title": "Maximum Star Rating Filter",
+      "type": "integer",
+      "description": "Only return reviews with rating <= maxRating.",
+      "default": 5,
+      "minimum": 1,
+      "maximum": 5
+    },
+    "asoLimit": {
+      "title": "Top N Results per ASO Keyword",
+      "type": "integer",
+      "description": "How many ranked apps to fetch per ASO search keyword (up to 50).",
+      "default": 20,
+      "minimum": 1,
+      "maximum": 50
+    },
+    "onlyNewSinceLastRun": {
+      "title": "Incremental Alert Mode (Only New Reviews)",
+      "type": "boolean",
+      "description": "Persist seen review IDs in Key-Value Store and emit/bill ONLY newly posted reviews on scheduled runs.",
+      "default": false
+    },
+    "stateStoreName": {
+      "title": "Incremental State Store Name",
+      "type": "string",
+      "description": "Named Apify Key-Value Store used when Incremental Alert Mode is enabled.",
+      "editor": "textfield",
+      "default": "appstore-reviews-seen"
+    }
+  }
+}

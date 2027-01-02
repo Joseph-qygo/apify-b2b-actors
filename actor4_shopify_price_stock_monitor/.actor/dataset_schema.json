@@ -1,0 +1,70 @@
+{
+  "actorSpecification": 1,
+  "fields": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "type": "object",
+    "properties": {
+      "storeDomain": { "type": "string", "title": "Store Domain", "description": "Shopify storefront hostname." },
+      "productId": { "type": "string", "title": "Product ID", "description": "Shopify numeric product identifier." },
+      "handle": { "type": "string", "title": "Handle", "description": "URL product slug." },
+      "bestSellerRank": { "type": "integer", "title": "Rank", "description": "1-based position in fetched catalog / best-seller ordering." },
+      "title": { "type": "string", "title": "Product Title", "description": "Product name." },
+      "vendor": { "type": "string", "title": "Brand / Vendor", "description": "Merchant brand or vendor." },
+      "productType": { "type": "string", "title": "Category", "description": "Shopify product_type." },
+      "priceMin": { "type": "number", "title": "Min Price", "description": "Lowest variant price." },
+      "priceMax": { "type": "number", "title": "Max Price", "description": "Highest variant price." },
+      "compareAtPriceMax": { "type": "number", "title": "Compare-At Price", "description": "Original pre-sale price if discounted." },
+      "discountPct": { "type": "number", "title": "Discount %", "description": "Percentage off compare-at price." },
+      "inStock": { "type": "boolean", "title": "In Stock", "description": "True if at least one variant is available." },
+      "availableVariants": { "type": "integer", "title": "Available Variants", "description": "Count of in-stock variants." },
+      "totalVariants": { "type": "integer", "title": "Total Variants", "description": "Total variant count." },
+      "changeType": { "type": "string", "title": "Diff Status", "description": "INITIAL, NEW_PRODUCT, PRICE_DROP, PRICE_INCREASE, RESTOCKED, OUT_OF_STOCK, or UNCHANGED." },
+      "previousPriceMin": { "type": "number", "title": "Prev Price", "description": "Previous run min price when changed." },
+      "priceDelta": { "type": "number", "title": "Price Delta", "description": "Difference vs previous run price." },
+      "tags": { "type": "array", "title": "Tags", "items": { "type": "string" } },
+      "skus": { "type": "array", "title": "SKUs", "items": { "type": "string" } },
+      "primaryImage": { "type": "string", "title": "Image URL", "description": "Lead product image URL." },
+      "productUrl": { "type": "string", "title": "Product URL", "description": "Direct product page link." },
+      "publishedAt": { "type": "string", "title": "Published At", "description": "Shopify published timestamp." },
+      "updatedAt": { "type": "string", "title": "Updated At", "description": "Shopify last updated timestamp." },
+      "fetchedAt": { "type": "string", "title": "Fetched At", "description": "ISO-8601 extraction timestamp." }
+    },
+    "required": ["storeDomain", "productId", "title", "priceMin", "inStock"]
+  },
+  "views": {
+    "overview": {
+      "title": "Shopify Products & Diff Overview",
+      "transformation": {
+        "fields": [
+          "storeDomain",
+          "bestSellerRank",
+          "title",
+          "vendor",
+          "priceMin",
+          "discountPct",
+          "inStock",
+          "availableVariants",
+          "changeType",
+          "priceDelta",
+          "productUrl"
+        ]
+      },
+      "display": {
+        "component": "table",
+        "properties": {
+          "storeDomain": { "label": "Store", "format": "text" },
+          "bestSellerRank": { "label": "Rank", "format": "number" },
+          "title": { "label": "Product", "format": "text" },
+          "vendor": { "label": "Brand", "format": "text" },
+          "priceMin": { "label": "Min Price", "format": "number" },
+          "discountPct": { "label": "Off %", "format": "number" },
+          "inStock": { "label": "In Stock", "format": "boolean" },
+          "availableVariants": { "label": "Avail Var", "format": "number" },
+          "changeType": { "label": "Change", "format": "text" },
+          "priceDelta": { "label": "Delta", "format": "number" },
+          "productUrl": { "label": "URL", "format": "link" }
+        }
+      }
+    }
+  }
+}

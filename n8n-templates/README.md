@@ -13,3 +13,11 @@ Drop-in JSON templates for **n8n** (uses only built-in `Schedule Trigger`, `HTTP
    - **Use case**: Daily unified product recall monitoring across **US FDA (Food, Drug, Medical Device)** + **US CPSC** + **UK FSA** with supplier/brand watchlist filtering and deduplicated `onlyNewSinceLastRun` alerts.
    - **Powered by**: [`wyhshell/global-recall-compliance-monitor`](https://apify.com/wyhshell/global-recall-compliance-monitor) ([Live Recall Watch Example](https://apify.com/wyhshell/global-recall-compliance-monitor/examples/weekly-us-fda-cpsc-product-recall-watch))
    - **Setup**: Import JSON in n8n → set `APIFY_TOKEN` → add your brand/supplier keywords to `supplierWatchlist` → connect Slack / Teams / Email after `Format Compliance Alert`.
+
+3. **`03_n8n_appstore_painpoint_monitor.json`**
+   - **Use case**: Daily monitoring of 1–2 star competitor App Store reviews with automatic churn & pain-point tagging (`pricing_subscription`, `crash_bug`, `sync_data_loss`, etc.).
+   - **Powered by**: [`wyhshell/appstore-reviews-aso-monitor`](https://apify.com/wyhshell/appstore-reviews-aso-monitor)
+
+4. **`04_n8n_shopify_price_stock_diff.json`**
+   - **Use case**: Daily Shopify competitor price-drop, new-product launch, restock, and stockout diff alerting.
+   - **Powered by**: [`wyhshell/shopify-products-price-stock-monitor`](https://apify.com/wyhshell/shopify-products-price-stock-monitor)

@@ -1,0 +1,68 @@
+{
+  "title": "Shopify Products & Price/Stock Diff Monitor Input",
+  "type": "object",
+  "schemaVersion": 1,
+  "properties": {
+    "storeUrls": {
+      "title": "Shopify Store URLs or Domains",
+      "type": "array",
+      "description": "One or more Shopify store domains or URLs (e.g. 'https://www.allbirds.com', 'ridge.com', 'mvmt.com').",
+      "editor": "stringList",
+      "default": ["https://www.allbirds.com"]
+    },
+    "collectionHandle": {
+      "title": "Collection Handle (optional)",
+      "type": "string",
+      "description": "Leave empty for the full store catalog, or pass a specific collection slug (e.g. 'all', 'mens-runners', 'best-sellers').",
+      "editor": "textfield",
+      "default": ""
+    },
+    "sortByBestSelling": {
+      "title": "Prioritize Best-Selling Order",
+      "type": "boolean",
+      "description": "Attempts /collections/all/products.json?sort_by=best-selling first (with automatic fallback to /products.json) and records each product's best-seller rank.",
+      "default": true
+    },
+    "maxProductsPerStore": {
+      "title": "Max Products per Store",
+      "type": "integer",
+      "description": "Maximum products to fetch per Shopify store (250 per HTTP page).",
+      "default": 100,
+      "minimum": 1,
+      "maximum": 5000
+    },
+    "keywords": {
+      "title": "Filter Keywords (optional)",
+      "type": "array",
+      "description": "Only return products matching at least one keyword in title, vendor, productType, or tags.",
+      "editor": "stringList",
+      "default": []
+    },
+    "onlyInStock": {
+      "title": "Only In-Stock Products",
+      "type": "boolean",
+      "description": "Filter out products where all variants are sold out.",
+      "default": false
+    },
+    "onlyDiscounted": {
+      "title": "Only Discounted Products",
+      "type": "boolean",
+      "description": "Only return products that currently have compareAtPrice > price.",
+      "default": false
+    },
+    "onlyChangesSinceLastRun": {
+      "title": "Incremental Diff Mode (Only New, Price Drops, Restocks or Stockouts)",
+      "type": "boolean",
+      "description": "Compare against the previous run snapshot in Key-Value Store and emit/bill ONLY changed products (NEW_PRODUCT, PRICE_DROP, PRICE_INCREASE, RESTOCKED, OUT_OF_STOCK).",
+      "default": false
+    },
+    "stateStoreName": {
+      "title": "Incremental Snapshot Store Name",
+      "type": "string",
+      "description": "Named Apify Key-Value Store used to persist product price & stock snapshots across scheduled runs.",
+      "editor": "textfield",
+      "default": "shopify-diff-snapshots"
+    }
+  },
+  "required": ["storeUrls"]
+}

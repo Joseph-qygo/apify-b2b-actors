@@ -1,0 +1,14 @@
+{
+  "name": "appstore-reviews-aso-monitor",
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Zero-proxy Apple App Store reviews scraper, ASO keyword rank tracker, and automated churn/pain-point tagger using official Apple JSON endpoints with incremental alert mode.",
+  "main": "src/main.js",
+  "scripts": {
+    "start": "node src/main.js",
+    "test": "node test/run-tests.mjs"
+  },
+  "dependencies": {
+    "apify": "^3.2.6"
+  }
+}

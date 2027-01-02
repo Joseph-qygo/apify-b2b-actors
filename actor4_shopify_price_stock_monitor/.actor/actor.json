@@ -1,0 +1,18 @@
+{
+  "actorSpecification": 1,
+  "name": "shopify-products-price-stock-monitor",
+  "title": "Shopify Store Products, Best-Sellers & Price/Stock Diff Monitor",
+  "description": "Pure-HTTP Shopify catalog extractor and competitor price/restock diff monitor. Extracts products, best-seller rankings, discounts, variant availability, SKUs, images, and tags without headless browsers — plus incremental NEW_PRODUCT / PRICE_DROP / RESTOCKED / OUT_OF_STOCK alerting for n8n and AI agents.",
+  "version": "0.1.0",
+  "buildTag": "latest",
+  "minMemoryMbytes": 128,
+  "defaultMemoryMbytes": 256,
+  "maxMemoryMbytes": 1024,
+  "dockerfile": "../Dockerfile",
+  "input": "./input_schema.json",
+  "output": "./output_schema.json",
+  "storages": {
+    "dataset": "./dataset_schema.json"
+  },
+  "readme": "../README.md"
+}

@@ -1,0 +1,18 @@
+{
+  "actorOutputSchemaVersion": 1,
+  "title": "App Store Reviews & ASO Keyword Rankings Output",
+  "description": "Structured Apple App Store reviews with pain-point tags, ASO keyword ranking rows, and run summary.",
+  "type": "object",
+  "properties": {
+    "dataset": {
+      "type": "string",
+      "title": "App Store Reviews & ASO Dataset",
+      "template": "{{links.apiDefaultDatasetUrl}}/items"
+    },
+    "summary": {
+      "type": "string",
+      "title": "Run Summary (Pain-Point Breakdown & Rank Stats)",
+      "template": "{{links.apiDefaultKeyValueStoreUrl}}/records/SUMMARY"
+    }
+  }
+}

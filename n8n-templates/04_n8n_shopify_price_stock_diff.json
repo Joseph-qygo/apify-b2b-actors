@@ -1,0 +1,76 @@
+{
+  "name": "Daily Shopify Competitor Price-Drop & Restock Alerts (Apify)",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [{ "field": "days", "daysInterval": 1, "triggerAtHour": 8 }]
+        }
+      },
+      "id": "d4000001-0001-4000-8000-000000000001",
+      "name": "Daily Competitor Price Check",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [220, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/wyhshell~shopify-products-price-stock-monitor/run-sync-get-dataset-items",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            { "name": "token", "value": "={{ $env.APIFY_TOKEN || 'YOUR_APIFY_API_TOKEN' }}" }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\n  \"storeUrls\": [\"https://www.allbirds.com\"],\n  \"sortByBestSelling\": true,\n  \"maxProductsPerStore\": 150,\n  \"onlyChangesSinceLastRun\": true\n}",
+        "options": { "timeout": 120000 }
+      },
+      "id": "d4000001-0001-4000-8000-000000000002",
+      "name": "Fetch Shopify Price & Stock Diffs (Apify)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [480, 300]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": { "caseSensitive": false, "leftValue": "", "typeValidation": "strict" },
+          "conditions": [
+            {
+              "id": "cond-diff",
+              "leftValue": "={{ ['NEW_PRODUCT', 'PRICE_DROP', 'RESTOCKED', 'OUT_OF_STOCK'].includes($json.changeType) }}",
+              "rightValue": true,
+              "operator": { "type": "boolean", "operation": "true", "singleValue": true }
+            }
+          ],
+          "combinator": "and"
+        }
+      },
+      "id": "d4000001-0001-4000-8000-000000000003",
+      "name": "Actionable Price/Stock Change?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [740, 300]
+    },
+    {
+      "parameters": {
+        "jsCode": "return items.map((item) => {\n  const p = item.json;\n  return {\n    json: {\n      headline: `[${p.changeType}] ${p.storeDomain}: ${p.title} ($${p.priceMin})`,\n      previousPrice: p.previousPriceMin,\n      priceDelta: p.priceDelta,\n      inStock: p.inStock,\n      url: p.productUrl,\n    },\n  };\n});"
+      },
+      "id": "d4000001-0001-4000-8000-000000000004",
+      "name": "Format E-Commerce Alert",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1000, 240]
+    }
+  ],
+  "connections": {
+    "Daily Competitor Price Check": { "main": [[{ "node": "Fetch Shopify Price & Stock Diffs (Apify)", "type": "main", "index": 0 }]] },
+    "Fetch Shopify Price & Stock Diffs (Apify)": { "main": [[{ "node": "Actionable Price/Stock Change?", "type": "main", "index": 0 }]] },
+    "Actionable Price/Stock Change?": { "main": [[{ "node": "Format E-Commerce Alert", "type": "main", "index": 0 }], []] }
+  },
+  "active": false,
+  "settings": { "executionOrder": "v1" }
+}

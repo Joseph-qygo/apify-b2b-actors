@@ -1,0 +1,18 @@
+{
+  "actorOutputSchemaVersion": 1,
+  "title": "Shopify Products & Price/Stock Diff Results",
+  "description": "Normalized Shopify product catalog records with variant pricing, availability, discounts, and incremental diff tags.",
+  "type": "object",
+  "properties": {
+    "productsDataset": {
+      "type": "string",
+      "title": "Shopify Products & Diff Alerts Dataset",
+      "template": "{{links.apiDefaultDatasetUrl}}/items"
+    },
+    "runSummary": {
+      "type": "string",
+      "title": "Run Summary (Per-Store Counts & Diff Stats)",
+      "template": "{{links.apiDefaultKeyValueStoreUrl}}/records/SUMMARY"
+    }
+  }
+}

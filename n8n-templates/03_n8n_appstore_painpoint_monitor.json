@@ -1,0 +1,76 @@
+{
+  "name": "Daily App Store 1-2 Star Competitor Pain-Point Alerts (Apify)",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [{ "field": "days", "daysInterval": 1, "triggerAtHour": 9 }]
+        }
+      },
+      "id": "c3000001-0001-4000-8000-000000000001",
+      "name": "Daily App Store Check",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [220, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/wyhshell~appstore-reviews-aso-monitor/run-sync-get-dataset-items",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            { "name": "token", "value": "={{ $env.APIFY_TOKEN || 'YOUR_APIFY_API_TOKEN' }}" }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\n  \"mode\": \"reviews\",\n  \"appIds\": [\"1232780281\"],\n  \"countries\": [\"us\"],\n  \"maxReviewPages\": 2,\n  \"minRating\": 1,\n  \"maxRating\": 2,\n  \"onlyNewSinceLastRun\": true\n}",
+        "options": { "timeout": 120000 }
+      },
+      "id": "c3000001-0001-4000-8000-000000000002",
+      "name": "Fetch New Low-Star Reviews (Apify)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [480, 300]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": { "caseSensitive": false, "leftValue": "", "typeValidation": "strict" },
+          "conditions": [
+            {
+              "id": "cond-churn",
+              "leftValue": "={{ $json.isChurnSignal || ($json.painPointTags && $json.painPointTags.length > 0) }}",
+              "rightValue": true,
+              "operator": { "type": "boolean", "operation": "true", "singleValue": true }
+            }
+          ],
+          "combinator": "and"
+        }
+      },
+      "id": "c3000001-0001-4000-8000-000000000003",
+      "name": "Has Churn or Pain-Point Tag?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [740, 300]
+    },
+    {
+      "parameters": {
+        "jsCode": "return items.map((item) => {\n  const r = item.json;\n  return {\n    json: {\n      alertTitle: `[${r.rating}★ ${r.isChurnSignal ? 'CHURN' : 'PAIN'}] ${r.appName}: ${r.title}`,\n      tags: (r.painPointTags || []).join(', '),\n      content: r.content,\n      version: r.appVersion,\n      date: r.publishedAt,\n    },\n  };\n});"
+      },
+      "id": "c3000001-0001-4000-8000-000000000004",
+      "name": "Format Slack / Product Alert",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1000, 240]
+    }
+  ],
+  "connections": {
+    "Daily App Store Check": { "main": [[{ "node": "Fetch New Low-Star Reviews (Apify)", "type": "main", "index": 0 }]] },
+    "Fetch New Low-Star Reviews (Apify)": { "main": [[{ "node": "Has Churn or Pain-Point Tag?", "type": "main", "index": 0 }]] },
+    "Has Churn or Pain-Point Tag?": { "main": [[{ "node": "Format Slack / Product Alert", "type": "main", "index": 0 }], []] }
+  },
+  "active": false,
+  "settings": { "executionOrder": "v1" }
+}

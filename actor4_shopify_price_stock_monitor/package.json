@@ -1,0 +1,14 @@
+{
+  "name": "shopify-products-price-stock-monitor",
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Zero-browser Shopify store products, best-sellers, variant inventory, and automated price-drop/restock diff monitor for e-commerce teams, dropshippers, n8n, and AI agents.",
+  "main": "src/main.js",
+  "scripts": {
+    "start": "node src/main.js",
+    "test": "node test/run-tests.mjs"
+  },
+  "dependencies": {
+    "apify": "^3.2.6"
+  }
+}
