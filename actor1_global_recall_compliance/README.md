@@ -64,3 +64,9 @@ Monitor official government product recalls, safety alerts, and supplier enforce
 ## Pay-Per-Event Pricing
 
 - `recall-record`: billed **once per newly emitted recall record** matching your filters (previously alerted recalls skipped in incremental mode are never charged again).
+
+## Need Additional Agencies or a Custom Compliance Feed?
+
+Need Health Canada, EU Safety Gate/RASFF, TGA, Slack/Teams escalation rules, or a private ERP/n8n compliance connector?
+- Fixed-price custom Apify Actors & n8n integrations starting at **$350 USD** (2–4 day delivery).
+- Reach out at **kilntonestudio@gmail.com** with your target agencies/schema.

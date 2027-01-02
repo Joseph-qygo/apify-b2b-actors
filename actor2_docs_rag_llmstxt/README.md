@@ -56,3 +56,9 @@ Fast, pure **HTTP/Cheerio** Apify Actor that crawls any technical documentation 
 ## Pay-Per-Event Pricing
 
 - `page-extracted`: billed **once per newly extracted or changed documentation page** (unchanged pages in incremental mode are skipped free of charge).
+
+## Need Custom RAG Pipelines or Private Docs Extraction?
+
+Need authenticated portal extraction, custom Qdrant/Pinecone/Supabase n8n sync pipelines, or bespoke MCP data tools?
+- Fixed-price custom Apify Actors & n8n workflows starting at **$350 USD** (2–4 day delivery).
+- Reach out at **kilntonestudio@gmail.com** with your target docs/vector schema.
